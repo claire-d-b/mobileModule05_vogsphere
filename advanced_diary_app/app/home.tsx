@@ -17,6 +17,8 @@ interface Entry {
   created_at: string;
 }
 
+interface Stats {[key: number]: { count: number; percentage: number };}
+
 const _ = () => {
   const { localLogin, token } = useAuthContext();
   const [email, setEmail] = useState<string | null>(localLogin ?? null);
@@ -54,15 +56,42 @@ const _ = () => {
       console.error("Error fetching entries:", e);
     }
   };
+const [stats, setStats] = useState<Stats>({});
+const [totalNbOfEntries, setTotalNbOfEntries] = useState(0);
+
+const fetchStats = async (resolvedEmail?: string | null) => {
+  const emailToUse = resolvedEmail ?? email;
+  if (!emailToUse || !token) return;
+  try {
+    const res = await fetch(
+      `${backendUrl}/entries/${encodeURIComponent(emailToUse)}/stats`,
+      {
+        headers: {
+          "ngrok-skip-browser-warning": "true",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+    const data = await res.json();
+    if (!res.ok) return;
+    setStats(data.stats ?? {});
+    setTotalNbOfEntries(data.total ?? 0);
+  } catch (e) {
+    console.error("Error fetching stats:", e);
+  }
+};
+
+useEffect(() => {
+  if (email && token) {
+    fetchEntries(page, email);
+    fetchStats(email);
+  }
+}, [email, token]);
 
   // L'email affiché suit le login local (issu du JWT/backend custom)
   useEffect(() => {
     setEmail(localLogin ?? null);
   }, [localLogin]);
-
-  useEffect(() => {
-    if (email && token) fetchEntries(page, email);
-  }, [email, token]);
 
   const [index, setIndex] = React.useState(1);
   const [routes] = React.useState([
@@ -98,6 +127,7 @@ const _ = () => {
             hasNext={hasNext}
             hasPrev={hasPrev}
             fetchEntries={fetchEntries}
+            fetchStats={fetchStats}
           />
         );
       case "profile":
@@ -106,11 +136,14 @@ const _ = () => {
             login={email}
             entries={entries}
             fetchEntries={fetchEntries}
+            stats={stats}
+            totalNbOfEntries={totalNbOfEntries}
+            fetchStats={fetchStats}
           />
         );
       case "agenda":
         return (
-          <Agenda login={email} entries={entries} fetchEntries={fetchEntries} />
+          <Agenda login={email} fetchEntries={fetchEntries} fetchStats={fetchStats} />
         );
       default:
         return null;

@@ -37,16 +37,13 @@ interface Props {
   hasNext: boolean;
   hasPrev: boolean;
   fetchEntries: (pageNumber?: number, email?: string | null) => Promise<void>;
+  fetchStats: (email?: string | null) => Promise<void>;
 }
 
 export const getEllipsis = (text: string, maxLength: number): string => {
   if (text.length <= maxLength) return text;
   return text.slice(0, maxLength) + "...";
 };
-
-interface Props {
-  login: string | null;
-}
 
 const _ = ({
   login,
@@ -56,6 +53,7 @@ const _ = ({
   hasNext,
   hasPrev,
   fetchEntries,
+  fetchStats,
 }: Props) => {
   const { token } = useAuthContext();
   const { width, height } = useWindowDimensions();
@@ -63,7 +61,7 @@ const _ = ({
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [feeling, setFeeling] = useState(1);
+  const [feeling, setFeeling] = useState(3);
 
   const [visibleDialog, setVisibleDialog] = useState(false);
   const showDialog = () => setVisibleDialog(true);
@@ -72,7 +70,7 @@ const _ = ({
   const [visible, setVisible] = useState(false);
   const [details, setDetails] = useState(false);
   const showModal = () => setVisible(true);
-  const hideModal = () => setVisible(false);
+    const hideModal = () => { setVisible(false); setMessage(""); setType(""); }
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const hideDetails = () => {
     setSelectedIndex(null);
@@ -136,8 +134,9 @@ const _ = ({
       // Reset
       setTitle("");
       setContent("");
-      setFeeling(1);
+      setFeeling(3);
       await fetchEntries(0, email);
+      await fetchStats(email);
     } catch (e) {
       console.error("Error creating entry:", e);
     }
@@ -168,6 +167,7 @@ const _ = ({
       } else {
         await fetchEntries(page, email);
       }
+      await fetchStats(email);
     } catch (e) {
       console.error("Error deleting entry:", e);
     }
@@ -190,11 +190,9 @@ const _ = ({
   };
 
   useEffect(() => {
-    if (!login || !token) return;
-    setEmail(login ?? null);
-    fetchEntries(0, login);
-    setPage(0);
-  }, [login, token]);
+      if (!login || !token) return;
+      setEmail(login ?? null);
+  }, [login]);
 
   const selectedEntry = selectedIndex !== null ? entries[selectedIndex] : null;
   const [entryToDelete, setEntryToDelete] = useState<number | null>(null);

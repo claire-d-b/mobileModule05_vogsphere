@@ -29,11 +29,11 @@ interface Entry {
 
 interface Props {
   login: string | null;
-  entries: Entry[];
   fetchEntries: (pageNumber?: number, email?: string | null) => Promise<void>;
+  fetchStats: (email?: string | null) => Promise<void>;
 }
 
-const _ = ({ login, entries, fetchEntries }: Props) => {
+const _ = ({ login, fetchEntries, fetchStats }: Props) => {
   const { token } = useAuthContext();
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
@@ -63,7 +63,7 @@ const _ = ({ login, entries, fetchEntries }: Props) => {
   };
   const showDetails = () => setDetails(true);
 
-  const selectedEntry = selectedIndex !== null ? entries[selectedIndex] : null;
+  const selectedEntry = selectedIndex !== null ? list[selectedIndex] : null;
   const [entryToDelete, setEntryToDelete] = useState<number | null>(null);
 
   const [page, setPage] = React.useState(0);
@@ -114,27 +114,29 @@ const _ = ({ login, entries, fetchEntries }: Props) => {
     }
   };
 
-  const deleteEntry = async (id: number) => {
-    if (!token) return;
-    try {
-      const res = await fetch(`${backendUrl}/entries/${id}`, {
-        headers: {
-          "ngrok-skip-browser-warning": "true",
-          Authorization: `Bearer ${token}`,
-        },
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        console.error("Failed to delete entry:", data.error);
-        return;
-      }
-      console.log("Entry deleted:", data.entry);
-      fetchEntriesByDate(date, page);
-    } catch (e) {
-      console.error("Error deleting entry:", e);
+const deleteEntry = async (id: number) => {
+  if (!token) return;
+  try {
+    const res = await fetch(`${backendUrl}/entries/${id}`, {
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        Authorization: `Bearer ${token}`,
+      },
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      console.error("Failed to delete entry:", data.error);
+      return;
     }
-  };
+    console.log("Entry deleted:", data.entry);
+    await fetchEntriesByDate(date, page); // rafraîchit la vue locale du calendrier
+    await fetchEntries(0, login);          // rafraîchit le state global partagé (prop du parent)
+    await fetchStats(login);
+  } catch (e) {
+    console.error("Error deleting entry:", e);
+  }
+};
 
   useEffect(() => {
     fetchEntriesByDate(date, page);

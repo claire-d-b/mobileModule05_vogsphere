@@ -29,13 +29,27 @@ interface Entry {
   created_at: string;
 }
 
+interface Stats {
+  [key: number]: { count: number; percentage: number };
+}
+
 interface Props {
   login: string | null;
   entries: Entry[];
   fetchEntries: (pageNumber?: number, email?: string | null) => Promise<void>;
+  stats: Stats;
+  totalNbOfEntries: number;
+  fetchStats: (email?: string | null) => Promise<void>;
 }
 
-const _ = ({ login, entries, fetchEntries }: Props) => {
+const _ = ({
+  login,
+  entries,
+  fetchEntries,
+  stats,
+  totalNbOfEntries,
+  fetchStats,
+}: Props) => {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
 
@@ -53,8 +67,6 @@ const _ = ({ login, entries, fetchEntries }: Props) => {
 
   const { localLogin, token, setSession } = useAuthContext();
 
-  const [totalNbOfEntries, setTotalNbOfEntries] = useState(0);
-
   const selectedEntry = selectedIndex !== null ? entries[selectedIndex] : null;
   const [entryToDelete, setEntryToDelete] = useState<number | null>(null);
 
@@ -62,62 +74,6 @@ const _ = ({ login, entries, fetchEntries }: Props) => {
     backgroundColor: "white",
     margin: 20,
     borderRadius: 10,
-  };
-
-  interface Stats {
-    [key: number]: { count: number; percentage: number };
-  }
-
-  const [stats, setStats] = useState<Stats>({});
-
-  const fetchStats = async () => {
-    if (!login || !token) return;
-    try {
-      const res = await fetch(
-        `${backendUrl}/entries/${encodeURIComponent(login)}/stats`,
-        {
-          headers: {
-            "ngrok-skip-browser-warning": "true",
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-      const data = await res.json();
-      setStats(data.stats ?? {});
-      console.log("stats", data.stats);
-    } catch (e) {
-      console.error("fetchStats:", e);
-    }
-  };
-
-  const fetchCount = async () => {
-    if (!login || !token) return;
-
-    try {
-      const res = await fetch(
-        `${backendUrl}/entries/${encodeURIComponent(login)}/count`,
-        {
-          headers: {
-            "ngrok-skip-browser-warning": "true",
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      const text = await res.text();
-
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        console.log("count not JSON:", text);
-        return;
-      }
-
-      setTotalNbOfEntries(data.count ?? 0);
-    } catch (e) {
-      console.error(e);
-    }
   };
 
   const deleteEntry = async (id: number) => {
@@ -137,8 +93,7 @@ const _ = ({ login, entries, fetchEntries }: Props) => {
       }
       console.log("Entry deleted:", data.entry);
       await fetchEntries(0, login); // celui de Home, met à jour le state partagé
-      fetchCount();
-      fetchStats();
+      await fetchStats(login);
     } catch (e) {
       console.error("Error deleting entry:", e);
     }
@@ -152,10 +107,8 @@ const _ = ({ login, entries, fetchEntries }: Props) => {
 
   useEffect(() => {
     if (!login || !token) return;
-    fetchCount();
-    fetchEntries(0, login);
-    fetchStats();
-  }, [localLogin, login, token]);
+    fetchStats(login);
+  }, [login, token]);
 
   return (
     <View
