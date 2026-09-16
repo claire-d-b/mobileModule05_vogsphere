@@ -5,6 +5,35 @@ dotenv.config();
 
 const { Pool } = pg;
 
+const ensureDatabaseExists = async (): Promise<void> => {
+  const adminPool = new Pool({
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: "postgres", // base par défaut, toujours présente sur un serveur Postgres
+    password: process.env.DB_PASSWORD,
+    port: Number(process.env.DB_PORT),
+  });
+
+  try {
+    const result = await adminPool.query(
+      "SELECT 1 FROM pg_database WHERE datname = $1",
+      [process.env.DB_NAME]
+    );
+
+    if (result.rowCount === 0) {
+      console.log(`Database "${process.env.DB_NAME}" does not exist, creating it...`);
+      // Le nom de la base ne peut pas être paramétré via $1 en SQL, d'où le guillemet direct.
+      // process.env.DB_NAME vient de votre .env local, donc pas de risque d'injection ici.
+      await adminPool.query(`CREATE DATABASE "${process.env.DB_NAME}"`);
+      console.log("Database created");
+    } else {
+      console.log(`Database "${process.env.DB_NAME}" already exists`);
+    }
+  } finally {
+    await adminPool.end();
+  }
+};
+
 const pool = new Pool({
   user: process.env.DB_USER,
   host: process.env.DB_HOST,
@@ -15,6 +44,8 @@ const pool = new Pool({
 
 const resetDB = async (): Promise<void> => {
   try {
+    await ensureDatabaseExists();
+
     console.log("Resetting database...");
 
     await pool.query(`

@@ -78,7 +78,6 @@ const useGoogleAuth = () => {
         // On lève authenticating seulement une fois la session posée ET la
         // navigation lancée : index.tsx a alors un `token` valide et peut
         // rediriger vers /home directement s'il est re-sollicité entre-temps.
-        setAuthenticating(false);
         // Pas de setIsSigningIn(false) ici : on laisse le loading affiché
         // jusqu'à ce que la navigation démonte le composant appelant.
       } catch (e) {

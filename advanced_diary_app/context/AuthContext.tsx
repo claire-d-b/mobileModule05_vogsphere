@@ -46,8 +46,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const setSession = async (newToken: string | null, login: string | null) => {
-    setToken(newToken);
-    setLocalLogin(login);
     if (newToken && login) {
       await AsyncStorage.setItem("token", newToken);
       await AsyncStorage.setItem("localLogin", login);
@@ -55,6 +53,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       await AsyncStorage.removeItem("token");
       await AsyncStorage.removeItem("localLogin");
     }
+    setToken(newToken);
+    setLocalLogin(login);
+    setAuthenticating(false); // posé au même moment que token, dans le même contexte
   };
 
   return (
