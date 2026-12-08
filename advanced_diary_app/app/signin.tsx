@@ -69,8 +69,6 @@ const SignIn = () => {
       setPassword("");
       router.replace("/home" as any);
       setIsLoading(false);
-      // pas de setIsLoading(false) — succès : on laisse CLoading affiché
-      // jusqu'à ce que la navigation démonte ce composant
     } catch (e) {
       console.error("Error during login:", e);
       setError("An error occurred");
