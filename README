@@ -5,19 +5,15 @@ bash
 - Git clone in sgoinfre as mobileModule05
 - Access the repo with VSCode
 - Add 3 env files zith local data
-- Open 2 terminals
-- source start.sh in both 2 terminals
+- Open 3 terminals
 - npm i in advanced_diary_app and advanced_diary_app/backend
+- ngrok http 3000 at project root
 
 in advanced_diary_app/backend : node reset-db.ts, node create-user.ts, node server.ts
 in advanced_diary_app :
+
 - npx expo run:android
 - npx expo start --clear --tunnel
-s - switch to development build for auth if necessary
+  s - switch to development build for auth if necessary
 
 /!\ Make sure your device is connected to the same WiFi as your computer
-
-to free space: rm -rf "$HOME/.gradle"
-
-ps aux | grep ngrok
-unset JAVA_HOME

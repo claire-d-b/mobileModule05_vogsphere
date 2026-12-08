@@ -168,7 +168,7 @@ const SignIn = () => {
         />
         <CButton
           onPress={startGoogleSignIn}
-          disabled={!googleRequest}
+          disabled={isGoogleSigningIn}
           msg="Connect with Google"
           variant="text"
           textColor="gray"
@@ -178,7 +178,7 @@ const SignIn = () => {
         />
         <CButton
           onPress={startGithubSignIn}
-          disabled={!githubRequest}
+          disabled={isGithubSigningIn}
           msg="Connect with Github"
           variant="text"
           textColor="gray"
