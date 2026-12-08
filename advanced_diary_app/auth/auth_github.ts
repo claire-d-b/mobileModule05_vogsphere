@@ -80,8 +80,6 @@ const useGithubAuth = () => {
 
         await setSession(data.token, data.user.login);
         console.log("GitHub login success:", data.user.login);
-        // Pas de setIsSigningIn(false) ici : on laisse le loading affiché
-        // jusqu'à ce que la navigation démonte ce composant.
         setIsSigningIn(false);
         setAuthenticating(false);
       } catch (e) {

@@ -69,11 +69,6 @@ const useGoogleAuth = () => {
         // Le backend a vérifié l'accessToken Google et renvoyé un JWT — on l'enregistre comme session.
         await setSession(data.token, data.user.login);
         console.log("Google login success:", data.user.login);
-        // On lève authenticating seulement une fois la session posée ET la
-        // navigation lancée : index.tsx a alors un `token` valide et peut
-        // rediriger vers /home directement s'il est re-sollicité entre-temps.
-        // Pas de setIsSigningIn(false) ici : on laisse le loading affiché
-        // jusqu'à ce que la navigation démonte le composant appelant.
         setIsSigningIn(false);
         setAuthenticating(false);
       } catch (e) {
