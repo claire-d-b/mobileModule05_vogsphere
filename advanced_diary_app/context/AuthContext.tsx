@@ -18,7 +18,7 @@ const AuthContext = createContext<AuthContextType>({
   token: null,
   localLogin: null,
   setSession: async () => {},
-  loading: true,
+  loading: false,
   authenticating: false,
   setAuthenticating: () => {},
 });
