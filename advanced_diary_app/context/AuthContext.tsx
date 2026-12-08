@@ -6,10 +6,6 @@ interface AuthContextType {
   localLogin: string | null;
   setSession: (token: string | null, login: string | null) => Promise<void>;
   loading: boolean;
-  // true pendant qu'un flow OAuth (Google/GitHub) est en cours, entre l'ouverture
-  // du navigateur et la fin de l'appel backend. Permet à app/index.tsx de ne pas
-  // rediriger vers /signin si le deep link de retour OAuth ramène l'app sur "/"
-  // avant que setSession n'ait été appelé.
   authenticating: boolean;
   setAuthenticating: (value: boolean) => void;
 }
@@ -55,7 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
     setToken(newToken);
     setLocalLogin(login);
-    setAuthenticating(false); // posé au même moment que token, dans le même contexte
+    setAuthenticating(false);
   };
 
   return (

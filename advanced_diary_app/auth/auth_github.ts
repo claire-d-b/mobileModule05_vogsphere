@@ -32,17 +32,7 @@ const useGithubAuth = () => {
   );
 
   useEffect(() => {
-    if (!response) return;
-    console.log(
-      "[GitHub] response:",
-      response.type,
-      response.type === "error" ? response.error : "",
-    );
-
-    // Même logique que pour Google : le deep link de retour peut ramener
-    // l'app sur "/" avant la fin de l'appel backend, donc on pilote
-    // isSigningIn/authenticating uniquement depuis ce `response`.
-    if (response.type !== "success") {
+    if (response?.type !== "success") {
       setIsSigningIn(false);
       setAuthenticating(false);
       return;
@@ -92,6 +82,8 @@ const useGithubAuth = () => {
         console.log("GitHub login success:", data.user.login);
         // Pas de setIsSigningIn(false) ici : on laisse le loading affiché
         // jusqu'à ce que la navigation démonte ce composant.
+        setIsSigningIn(false);
+        setAuthenticating(false);
       } catch (e) {
         console.error("GitHub auth error:", e);
         setIsSigningIn(false);

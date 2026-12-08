@@ -24,13 +24,7 @@ const useGoogleAuth = () => {
   });
 
   useEffect(() => {
-    if (!response) return;
-
-    // Le retour direct de promptAsync() n'est pas fiable sur Android : le
-    // Custom Tab peut se fermer (dismiss) avant que le vrai deep link
-    // "success" n'arrive. On pilote isSigningIn/authenticating uniquement
-    // depuis ce `response`, jamais depuis la Promise de promptAsync().
-    if (response.type !== "success") {
+    if (response?.type !== "success") {
       setIsSigningIn(false);
       setAuthenticating(false);
       return;
@@ -80,6 +74,8 @@ const useGoogleAuth = () => {
         // rediriger vers /home directement s'il est re-sollicité entre-temps.
         // Pas de setIsSigningIn(false) ici : on laisse le loading affiché
         // jusqu'à ce que la navigation démonte le composant appelant.
+        setIsSigningIn(false);
+        setAuthenticating(false);
       } catch (e) {
         console.error("Google auth error:", e);
         setIsSigningIn(false);
