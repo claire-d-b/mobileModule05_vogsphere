@@ -1,19 +1,15 @@
-MAKE SURE YOU LAUNCH COMMANDS FROM A TERMINAL AND NOT FLATHUB'S VSCODE
 3 terminals - front, back, and ngrok
 bash
 
-- Git clone in sgoinfre as mobileModule05
 - Access the repo with VSCode
-- Add 3 env files zith local data
+- Add 3 env files with local data
 - Open 3 terminals
+- ./start.sh in advanced_diary_app and advanced_diary_app/backend
 - npm i in advanced_diary_app and advanced_diary_app/backend
-- ngrok http 3000 at project root
 
-in advanced_diary_app/backend : node reset-db.ts, node create-user.ts, node server.ts
-in advanced_diary_app :
 
-- npx expo run:android
-- npx expo start --clear --tunnel
-  s - switch to development build for auth if necessary
+- in advanced_diary_app/backend : node reset-db.ts, node create-user.ts, node server.ts
+- ngrok http 3000 in advanced_diary_app
+- in advanced_diary_app : npx expo start --clear --tunnel
 
 /!\ Make sure your device is connected to the same WiFi as your computer
